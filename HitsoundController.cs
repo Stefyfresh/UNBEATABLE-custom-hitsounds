@@ -55,6 +55,7 @@ namespace CustomHitSounds
             // Set states
             rng = new System.Random();
             usingCustomHitsounds = false;
+            usingCustomMissSounds = false;
 
             UpdateSFXOptionProvider();
         }
@@ -62,7 +63,7 @@ namespace CustomHitSounds
 
         public static void ManualUpdate(RhythmController controller)
         {
-            if (!RuntimeManager.IsInitialized || !usingCustomHitsounds) return;
+            if (!RuntimeManager.IsInitialized || !usingCustomHitsounds || !controller || controller.songTracker == null) return;
 
             // Set pitch and paused state
 
@@ -123,7 +124,7 @@ namespace CustomHitSounds
                 if (CustomHitSounds.missConfig.Value != string.Empty && configs.TryGetValue(CustomHitSounds.missConfig.Value.Trim().ToUpper(), out missConfig) && missConfig != null) forcedCustomMiss = true;
 
                 // Assist mode custom hitsound
-                if (FileStorage.beatmapOptions.useAssistMode && !CustomHitSounds.assistHitsound.Value.IsNullOrWhiteSpace()) currentConfigName = CustomHitSounds.assistHitsound.Value.Trim();
+                if (FileStorage.beatmapOptions.useAssistMode && configs.ContainsKey(CustomHitSounds.assistHitsound.Value.Trim().ToUpper())) currentConfigName = CustomHitSounds.assistHitsound.Value.Trim();
 
                 // Normal custom hitsound
                 else if (!inGameHitsounds.Contains(CustomHitSounds.currentHitsound.Value) && (!CustomHitSounds.hitsoundsNeedASIO.Value || FileStorage.options.useASIO)) currentConfigName = CustomHitSounds.currentHitsound.Value;
@@ -171,12 +172,31 @@ namespace CustomHitSounds
 
         public static void OnGameplayStop()
         {
+            // Stop groups
             sfxGroup.stop();
             hitGroup.stop();
             holdLoopGroup.stop();
             dodgeGroup.stop();
             missGroup.stop();
             sfxGroup.setPaused(true);
+
+            // Release and clear sounds
+            hitSounds.ForEach(sound => sound.release());
+            hitSounds = [];
+            holdHitSounds.ForEach(sound => sound.release());
+            holdHitSounds = [];
+            holdLoops.ForEach(sound => sound.release());
+            holdLoops = [];
+            hitDuringHoldSounds.ForEach(sound => sound.release());
+            hitDuringHoldSounds = [];
+            dodgeSounds.ForEach(sound => sound.release());
+            dodgeSounds = [];
+            missSounds.ForEach(sound => sound.release());
+            missSounds = [];
+
+            // Set state
+            usingCustomHitsounds = false;
+            usingCustomMissSounds = false;
         }
 
 

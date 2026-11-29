@@ -25,7 +25,7 @@ namespace CustomHitSounds
     {
         public const string PLUGIN_GUID = "com.stefyfresh.CustomHitSounds";
         public const string PLUGIN_NAME = "Custom Hit Sounds";
-        public const string PLUGIN_VERSION = "1.1.3";
+        public const string PLUGIN_VERSION = "1.1.4";
         internal static new ManualLogSource Logger;
         public static RhythmTracker sfxTracker;
         public static string hitsoundFolder;
@@ -165,7 +165,7 @@ namespace CustomHitSounds
     {
         static void Postfix(ref RhythmController __instance)
         {
-            HitsoundController.ManualUpdate(__instance);
+            if (__instance) HitsoundController.ManualUpdate(__instance);
         }
     }
 
@@ -211,6 +211,11 @@ namespace CustomHitSounds
             // Set custom hitsound
             CustomHitSounds.currentHitsound.Value = HitsoundController.hitsoundOptions[style];
 
+            if (RhythmController.Instance)
+            {
+                HitsoundController.OnGameplayStop();
+                HitsoundController.OnGameplayStart();
+            }
 
             // Set FMOD parameter
             RuntimeManager.StudioSystem.setParameterByName("Combat SFX Type", style <= (int)CombatSfxStyle.Silent ? style : (int)CombatSfxStyle.Silent, false);
